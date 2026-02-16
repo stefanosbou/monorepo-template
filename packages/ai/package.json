@@ -7,7 +7,8 @@
     "./mastra/server": "./src/mastra/server.ts",
     "./agents/*": "./src/mastra/agents/*.ts",
     "./tools": "./src/mastra/tools.ts",
-    "./ai-sdk": "./src/ai-sdk.tsx"
+    "./ai-sdk": "./src/ai-sdk.tsx",
+    "./types": "./src/types.ts"
   },
   "scripts": {
     "mastra:dev": "mastra dev",
