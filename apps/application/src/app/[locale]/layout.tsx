@@ -95,7 +95,7 @@ export default async function Layout({
         className={cn(
           `${inter.variable} ${hedvigSerif.variable} font-sans`,
           "whitespace-pre-line overscroll-none antialiased",
-          "mx-auto max-w-4xl",
+          "mx-auto max-w-4xl h-full",
         )}
       >
         {/* <NuqsAdapter> */}

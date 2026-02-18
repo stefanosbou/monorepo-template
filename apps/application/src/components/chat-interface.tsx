@@ -4,23 +4,28 @@ import { useChatInterface } from "@/hooks/use-chat-interface";
 import type { Geo } from "@/utils/geo";
 import { useChat, useChatActions } from "@ai-sdk-tools/store";
 import { DefaultChatTransport } from "@humblebrag/ai/mastra";
-// import { generateId } from "@humblebrag/ai/mastra/server";
-import type { ChatInputMessage, UIChatMessage } from "@humblebrag/ai/types";
+import { generateId } from "@humblebrag/ai/mastra/react";
+import type {
+  ChatInputMessage,
+  StorageThreadType,
+  UIChatMessage,
+} from "@humblebrag/ai/types";
 import {
   Conversation,
   ConversationContent,
 } from "@humblebrag/ui/components/ai-elements/conversation";
-import { cn } from "@humblebrag/ui/lib/utils";
+// import { cn } from "@humblebrag/ui/lib/utils";
 import { useEffect, useMemo, useRef } from "react";
-import { ChatInput } from "./chat-input-2";
+import { ChatInput } from "./chat-input";
 import { ChatMessages } from "./chat-messages";
-import { Portal } from "./portal";
+import { ThreadWelcome } from "./thread-welcome";
+// import { Portal } from "./portal";
 
-const generateId = () => {
-  return Math.random().toString(36).substring(2, 10);
-};
+// const generateId = () => {
+//   return Math.random().toString(36).substring(2, 10);
+// };
 
-export function ChatInterface({ geo }: Props) {
+export function ChatInterface({ geo, chats }: Props) {
   const { chatId: routeChatId, isHome } = useChatInterface();
   const chatId = useMemo(() => routeChatId ?? generateId(), [routeChatId]);
   const prevChatIdRef = useRef<string | null>(routeChatId);
@@ -97,107 +102,25 @@ export function ChatInterface({ geo }: Props) {
   });
 
   const hasMessages = messages.length > 0;
+  const hasChats = chats && chats.length > 0;
 
   return (
-    <div
-      className={cn(
-        "relative flex size-full",
-        isHome && "h-[calc(100vh-764px)] chat-interface-container-scrollable",
-        !isHome && "h-[calc(100vh-88px)] overflow-hidden",
-      )}
-    >
-      <h1>Chat Interface</h1>
-      {/* Canvas slides in from right when artifacts are present */}
-      {/* <div
-        className={cn(
-          "fixed right-0 top-0 bottom-0 z-20",
-          showCanvas ? "translate-x-0" : "translate-x-full",
-          hasMessages && "transition-transform duration-300 ease-in-out",
-          "md:z-20 z-40",
-        )}
-      >
-        <Canvas />
-      </div> */}
-
-      {/* Main chat area - container that slides left when canvas opens */}
-      <div
-        className={cn(
-          "relative flex-1",
-          // hasMessages && "transition-all duration-300 ease-in-out",
-          // showCanvas && "mr-0 md:mr-[600px]",
-          // !hasMessages && "flex items-center justify-center",
-        )}
-      >
+    <div className="w-full p-6 relative size-full h-screen">
+      <div className="flex flex-col h-full">
         {hasMessages && (
-          <>
-            {/* Conversation view - messages with absolute positioning for proper height */}
-            <div className="absolute inset-0 flex flex-col">
-              <div
-                className={cn(
-                  "sticky top-0 left-0 z-10 shrink-0",
-                  hasMessages && "transition-all duration-300 ease-in-out",
-                  // showCanvas ? "right-0 md:right-[600px]" : "right-0",
-                )}
-              >
-                <div className="bg-background/80 dark:bg-background/50 backdrop-blur-sm pt-6">
-                  {/* <ChatHeader /> */}
-                </div>
-              </div>
-              <Conversation className="h-full">
-                <ConversationContent className="pt-14">
-                  {/* <div className="max-w-2xl mx-auto w-full"> */}
-                  <ChatMessages
-                    messages={messages}
-                    isStreaming={
-                      status === "streaming" || status === "submitted"
-                    }
-                  />
-                  {/* <ChatStatusIndicators
-                      agentStatus={agentStatus}
-                      currentToolCall={currentToolCall}
-                      status={status}
-                      artifactStage={artifactStage}
-                      artifactType={artifactType}
-                      currentSection={currentSection}
-                      bankAccountRequired={bankAccountRequired}
-                      hasTextContent={hasTextContent}
-                      hasInsightData={hasInsightData}
-                    /> */}
-                  {/* </div> */}
-                </ConversationContent>
-
-                {/* <Portal>
-                  <div
-                    className={cn(
-                      "fixed bottom-32 z-0 transition-all duration-300 ease-in-out",
-                      "left-0 md:left-[70px] px-4 md:px-6",
-                      // showCanvas ? "right-0 md:right-[603px]" : "right-0",
-                    )}
-                  >
-                    <div className="mx-auto w-full max-w-full md:max-w-[770px]">
-                      <SuggestedPrompts />
-                    </div>
-                  </div>
-                </Portal> */}
-              </Conversation>
-            </div>
-          </>
+          <Conversation className="h-full">
+            <ConversationContent className="pt-14">
+              <ChatMessages
+                messages={messages}
+                isStreaming={status === "streaming" || status === "submitted"}
+              />
+            </ConversationContent>
+          </Conversation>
         )}
+
+        {!hasChats && !hasMessages && <ThreadWelcome />}
 
         <ChatInput />
-        {/* <Portal>
-          <ChatInput /> */}
-        {/* <div
-            className={cn(
-              "fixed bottom-0 left-0",
-              hasMessages && "transition-all duration-300 ease-in-out",
-              // showCanvas ? "right-0 md:right-[600px]" : "right-0",
-              isHome && "chat-input-wrapper-static",
-            )}
-          >
-            <ChatInput />
-          </div> */}
-        {/* </Portal> */}
       </div>
     </div>
   );
@@ -205,4 +128,5 @@ export function ChatInterface({ geo }: Props) {
 
 type Props = {
   geo?: Geo;
+  chats?: StorageThreadType[];
 };

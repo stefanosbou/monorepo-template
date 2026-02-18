@@ -307,6 +307,7 @@ export const profileAgent = new Agent({
   memory: new Memory({
     options: {
       lastMessages: 20, // Higher retention for complex profile conversations
+      generateTitle: true,
     },
   }),
   defaultOptions: {

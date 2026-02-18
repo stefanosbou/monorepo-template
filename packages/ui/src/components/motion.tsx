@@ -1,1 +1,7 @@
-export { motion, useMotionValue, useTransform, animate } from "motion/react";
+export {
+  motion,
+  AnimatePresence,
+  useMotionValue,
+  useTransform,
+  animate,
+} from "motion/react";

@@ -1,4 +1,5 @@
-import { mastra } from "@humblebrag/ai/mastra/server";
+import type { UIMessage } from "@humblebrag/ai/mastra";
+import { mastra, toAISdkV5Messages } from "@humblebrag/ai/mastra/server";
 import type { AgentName } from "@humblebrag/ai/mastra/server";
 import { TRPCError } from "@trpc/server";
 import { observable } from "@trpc/server/observable";
@@ -139,8 +140,16 @@ export const chatRouter = createTRPCRouter({
           threadId: input.threadId,
         });
 
+        console.log(
+          "Raw messages for threadId:",
+          input.threadId,
+          input.agentId,
+        );
+
+        console.log("Raw messages from memory:", messages);
+
         return {
-          messages,
+          messages: toAISdkV5Messages(messages || []) as UIMessage[],
         };
       } catch (error) {
         throw new TRPCError({

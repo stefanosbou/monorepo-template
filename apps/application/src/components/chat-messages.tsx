@@ -4,13 +4,20 @@ import {
   extractBankAccountRequired,
   extractInsightData,
 } from "@/lib/chat-utils";
-import type { UIMessage } from "@humblebrag/ai/mastra";
+import type { ToolUIPart, UIMessage } from "@humblebrag/ai/mastra";
 import {
   Message,
   MessageAvatar,
   MessageContent,
   MessageResponse,
 } from "@humblebrag/ui/components/ai-elements/message";
+import {
+  Tool,
+  ToolContent,
+  ToolHeader,
+  ToolInput,
+  ToolOutput,
+} from "@humblebrag/ui/components/ai-elements/tool";
 import { PaperclipIcon } from "@humblebrag/ui/components/icons";
 import Image from "next/image";
 
@@ -75,6 +82,13 @@ function extractFileParts(parts: UIMessage["parts"]) {
   return parts.filter((part) => part.type === "file");
 }
 
+/**
+ * Extract tool parts from message
+ */
+function extractToolParts(parts: UIMessage["parts"]): ToolUIPart[] {
+  return parts.filter((part) => part.type.startsWith("tool-")) as ToolUIPart[];
+}
+
 export function ChatMessages({
   messages,
   isStreaming = false,
@@ -97,6 +111,9 @@ export function ChatMessages({
 
         // Extract file parts
         const fileParts = extractFileParts(parts);
+
+        // Extract tool parts
+        const toolParts = extractToolParts(parts);
 
         // Extract sources from AI SDK and webSearch
         const aiSdkSources = extractAiSdkSources(parts);
@@ -217,6 +234,30 @@ export function ChatMessages({
                   </MessageContent>
                 </Message>
               )} */}
+
+            {/* Render tool outputs - for debugging, can be replaced with proper rendering later */}
+            {toolParts.length > 0 && (
+              <div>
+                {toolParts.map((toolPart, index) => (
+                  <div key={`${message.id}-${index}`}>
+                    <Tool>
+                      <ToolHeader
+                        type={toolPart.type}
+                        state={toolPart.state || "output-available"}
+                        className="cursor-pointer"
+                      />
+                      <ToolContent>
+                        <ToolInput input={toolPart.input || {}} />
+                        <ToolOutput
+                          output={toolPart.output}
+                          errorText={toolPart.errorText}
+                        />
+                      </ToolContent>
+                    </Tool>
+                  </div>
+                ))}
+              </div>
+            )}
 
             {/* Render text content in message (skip if we rendered insight) */}
             {textParts.length > 0 && !bankAccountRequired && !insightData && (

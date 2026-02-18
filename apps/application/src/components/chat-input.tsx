@@ -12,12 +12,18 @@ import {
 import {
   PromptInput,
   PromptInputActionAddAttachments,
+  PromptInputActionMenu,
+  PromptInputActionMenuContent,
+  PromptInputActionMenuTrigger,
   PromptInputBody,
+  PromptInputButton,
+  PromptInputFooter,
   type PromptInputMessage,
   PromptInputSubmit,
   PromptInputTextarea,
   PromptInputTools,
 } from "@humblebrag/ui/components/ai-elements/prompt-input";
+import { GlobeIcon } from "@humblebrag/ui/components/icons";
 import {
   animate,
   motion,
@@ -260,210 +266,40 @@ function ChatInputContent() {
   };
 
   return (
-    <motion.div
-      ref={containerRef}
-      className="mx-auto w-full max-w-full relative"
-      style={{
-        maxWidth: containerMaxWidth,
-      }}
-    >
-      {/* <CommandMenu /> */}
-      {/* <ChatHistoryDropdown /> */}
-
-      {/* Overlay to capture clicks when minimized */}
-      {targetMinimizationFactor > 0.1 && (
-        <div
-          className="absolute inset-0 z-10 cursor-text"
-          onClick={() => textareaRef.current?.focus()}
+    <PromptInput onSubmit={handleSubmit} globalDrop multiple>
+      {/* TODO: Conditional rendering of attachments display in the header */}
+      {/*
+					<PromptInputHeader>
+            <PromptInputAttachmentsDisplay />
+          </PromptInputHeader> 
+					*/}
+      <PromptInputBody>
+        <PromptInputTextarea
+          onChange={(e) => setInput(e.target.value)}
+          value={input}
+          placeholder={"Type your message..."}
         />
-      )}
-
-      <motion.div
-        style={{
-          padding: containerPadding,
-          flexDirection: containerFlexDirection,
-        }}
-        className="!bg-[rgba(247,247,247,0.85)] dark:!bg-[rgba(19,19,19,0.7)] backdrop-blur-lg flex relative"
-      >
-        {/* <AudioPlayer /> */}
-        <PromptInput
-          onSubmit={handleSubmit}
-          globalDrop
-          multiple
-          accept="application/pdf,image/*"
-          className="!bg-transparent w-full"
-        >
-          <motion.div
-            style={{
-              gap: bodyGap,
-              paddingRight: bodyPaddingRight,
-              display: "flex",
-              width: "100%",
-              flexDirection: bodyFlexDirection,
-            }}
+      </PromptInputBody>
+      <PromptInputFooter>
+        <PromptInputTools>
+          {/* <PromptInputActionMenu>
+            <PromptInputActionMenuTrigger />
+            <PromptInputActionMenuContent>
+              <PromptInputActionAddAttachments />
+            </PromptInputActionMenuContent>
+          </PromptInputActionMenu>
+          <PromptInputButton
+            onClick={() => {}}
+            tooltip={{ content: "Search the web", shortcut: "⌘K" }}
+            variant={"ghost"}
           >
-            <PromptInputBody
-              className={cn(
-                targetMinimizationFactor > 0.15 && "flex-row flex-1 pr-2",
-              )}
-            >
-              {/* <PromptInputAttachments>
-                {(attachment) => <PromptInputAttachment data={attachment} />}
-              </PromptInputAttachments> */}
-              <motion.div
-                style={{
-                  height: inputWrapperHeight,
-                  paddingBottom: inputPaddingBottom,
-                  overflow: "hidden",
-                  boxSizing: "border-box",
-                  clipPath: textClipPath,
-                  opacity: textOpacity,
-                }}
-              >
-                <PromptInputTextarea
-                  ref={textareaRef}
-                  onChange={(e) => {
-                    isTypingRef.current = true;
-                    handleInputChange(e);
-                  }}
-                  onFocus={() => setIsFocused(true)}
-                  onBlur={() => setIsFocused(false)}
-                  className="w-full h-full border-none bg-transparent resize-none outline-none whitespace-nowrap overflow-hidden text-ellipsis"
-                  onKeyDown={(e) => {
-                    // Handle Enter key for commands
-                    if (e.key === "Enter" && showCommands) {
-                      e.preventDefault();
-                      const selectedCommand =
-                        filteredCommands[selectedCommandIndex];
-                      if (selectedCommand) {
-                        // Execute command through the store
-                        if (!chatId) return;
-
-                        // Clear old suggestions before sending new message
-                        clearSuggestions();
-
-                        setChatId(chatId);
-
-                        sendMessage({
-                          role: "user",
-                          parts: [
-                            { type: "text", text: selectedCommand.title },
-                          ],
-                          metadata: {
-                            toolCall: {
-                              toolName: selectedCommand.toolName,
-                              toolParams: selectedCommand.toolParams,
-                            },
-                          },
-                        });
-
-                        setInput("");
-                        resetCommandState();
-                      }
-                      return;
-                    }
-
-                    // Handle Enter key for normal messages - trigger form submission
-                    if (e.key === "Enter" && !showCommands && !e.shiftKey) {
-                      // Don't submit if IME composition is in progress
-                      if (e.nativeEvent.isComposing) {
-                        return;
-                      }
-
-                      e.preventDefault();
-                      const form = e.currentTarget.form;
-                      if (form) {
-                        form.requestSubmit();
-                      }
-                      return;
-                    }
-
-                    // Handle other keys normally
-                    handleKeyDown(e);
-                  }}
-                  value={input}
-                  placeholder={isWebSearch ? "Search the web" : "Ask anything"}
-                />
-              </motion.div>
-            </PromptInputBody>
-          </motion.div>
-          <motion.div
-            style={{
-              maxHeight: toolbarMaxHeight,
-              opacity: toolbarOpacity,
-              overflow: "hidden",
-            }}
-          >
-            {/* <PromptInputToolbar
-              className={cn(targetMinimizationFactor > 0.15 && "flex-shrink-0")}
-              onMouseDown={() => setIsInteractingWithButtons(true)}
-              onMouseUp={() => {
-                // Delay to allow button click to complete
-                setTimeout(() => setIsInteractingWithButtons(false), 100);
-              }}
-              onFocus={() => setIsInteractingWithButtons(true)}
-              onBlur={() => {
-                // Delay to allow button click to complete
-                setTimeout(() => setIsInteractingWithButtons(false), 100);
-              }}
-            > */}
-            <PromptInputTools>
-              <motion.div
-                className="flex items-center gap-2"
-                style={{
-                  opacity: buttonOpacity,
-                  scale: buttonScale,
-                  pointerEvents: buttonPointerEvents,
-                }}
-              >
-                {/* <PromptInputActionAddAttachments /> */}
-                {/* <SuggestedActionsButton /> */}
-                {/* <WebSearchButton /> */}
-                {/* <ChatHistoryButton /> */}
-              </motion.div>
-            </PromptInputTools>
-
-            <PromptInputTools>
-              <motion.div
-                style={{
-                  opacity: buttonOpacity,
-                  scale: buttonScale,
-                  pointerEvents: buttonPointerEvents,
-                }}
-              >
-                {/* <RecordButton size={16} /> */}
-              </motion.div>
-              <motion.div
-                style={{
-                  opacity: buttonOpacity,
-                  scale: buttonScale,
-                  pointerEvents: buttonPointerEvents,
-                }}
-              >
-                <PromptInputSubmit
-                  disabled={
-                    // Enable button when streaming so user can stop
-                    status === "streaming" || status === "submitted"
-                      ? false
-                      : (!input && !status) ||
-                        isUploading ||
-                        isRecording ||
-                        isProcessing
-                  }
-                  status={status}
-                  onClick={
-                    status === "streaming" || status === "submitted"
-                      ? handleStopClick
-                      : undefined
-                  }
-                />
-              </motion.div>
-            </PromptInputTools>
-            {/* </PromptInputToolbar> */}
-          </motion.div>
-        </PromptInput>
-      </motion.div>
-    </motion.div>
+            <GlobeIcon size={16} />
+            <span>Search</span>
+          </PromptInputButton> */}
+        </PromptInputTools>
+        <PromptInputSubmit disabled={!input && !status} status={status} />
+      </PromptInputFooter>
+    </PromptInput>
   );
 }
 
@@ -473,21 +309,22 @@ export function ChatInput() {
   const isCanvasVisible = false;
 
   return (
-    <motion.div
-      initial={isHome ? { opacity: 0, y: 6 } : false}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.35, ease: [0.25, 0.1, 0.25, 1] }}
-      className={cn(
-        "fixed bottom-6 z-[100]",
-        !isHome && "transition-all duration-300 ease-in-out",
-        "left-0 md:left-[70px] px-4 md:px-6",
-        isCanvasVisible ? "right-0 md:right-[603px]" : "right-0",
-        isHome && "chat-input-static",
-      )}
-    >
-      {/* <ChatHistoryProvider> */}
-      <ChatInputContent />
-      {/* </ChatHistoryProvider> */}
-    </motion.div>
+    // <motion.div
+    //   initial={isHome ? { opacity: 0, y: 6 } : false}
+    //   animate={{ opacity: 1, y: 0 }}
+    //   transition={{ duration: 0.35, ease: [0.25, 0.1, 0.25, 1] }}
+    //   className={cn(
+    //     "absolute bottom-0 z-[100] w-full mx-auto",
+    //     !isHome && "transition-all duration-300 ease-in-out",
+    //     // "left-0 md:left-[70px] px-4 md:px-6",
+    //     // isCanvasVisible ? "right-0 md:right-[603px]" : "right-0",
+    //     isHome && "chat-input-static",
+    //   )}
+    // >
+    //   {/* <ChatHistoryProvider> */}
+    //   <ChatInputContent />
+    //   {/* </ChatHistoryProvider> */}
+    // </motion.div>
+    <ChatInputContent />
   );
 }

@@ -23,7 +23,7 @@ app.post("/", withRequiredScope("chat.write"), async (c) => {
     params: {
       ...params,
       memory: {
-        thread: THREAD_ID,
+        thread: params.id,
         resource: RESOURCE_ID,
       },
       autoResumeSuspendedTools: true,
@@ -32,14 +32,16 @@ app.post("/", withRequiredScope("chat.write"), async (c) => {
   return createUIMessageStreamResponse({ stream });
 });
 
-app.get("/", withRequiredScope("chat.read"), async (c) => {
+app.get("/:id", withRequiredScope("chat.read"), async (c) => {
+  const chatId = c.req.param("id");
+
   // Placeholder for fetching past messages - in a real implementation, you'd query your database here
   const memory = await mastra.getAgentById("profile-agent").getMemory();
   let response = null;
 
   try {
     response = await memory?.recall({
-      threadId: THREAD_ID,
+      threadId: chatId,
       resourceId: RESOURCE_ID,
     });
   } catch {

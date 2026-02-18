@@ -32,3 +32,5 @@ export interface ChatInputMessage extends PromptInputMessage {
     toolChoice?: string;
   };
 }
+
+export type { StorageThreadType } from "@mastra/core/memory";

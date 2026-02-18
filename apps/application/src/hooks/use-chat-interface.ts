@@ -1,54 +1,32 @@
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 
-// Helper to extract chat ID from pathname with /chat/ prefix
-function extractChatId(pathname: string): string | null {
-  const segments = pathname.split("/").filter(Boolean);
-  const chatIndex = segments.indexOf("chat");
-
-  // If "chat" segment exists and there's an ID after it
-  if (chatIndex !== -1) {
-    const id = segments[chatIndex + 1];
-    if (id) {
-      return id;
-    }
-  }
-
-  return null;
-}
-
 export function useChatInterface() {
   const pathname = usePathname();
 
   // Initialize state immediately from pathname to avoid blink on refresh
-  const [chatId, setChatIdState] = useState<string | null>(() =>
-    extractChatId(pathname),
-  );
-
-  // Clear artifact-type and reset title when navigating away from chat pages
-  const handleNavigateAway = () => {
-    document.title = "Overview | Midday";
+  const getInitialChatId = () => {
+    const segments = pathname.split("/").filter(Boolean);
+    // Only take the first segment as chatId
+    return segments[0] || null;
   };
 
-  // Extract chatId from pathname when it changes
-  useEffect(() => {
-    const id = extractChatId(pathname);
-    setChatIdState(id);
+  const [chatId, setChatIdState] = useState<string | null>(getInitialChatId);
 
-    if (!id) {
-      handleNavigateAway();
-    }
+  // Extract chatId from pathname - only use first segment
+  useEffect(() => {
+    const segments = pathname.split("/").filter(Boolean);
+    // Only take the first segment as chatId, ignore deeper paths
+    const potentialChatId = segments[0] || null;
+    setChatIdState(potentialChatId || null);
   }, [pathname]);
 
   // Listen to popstate events for browser back/forward
   useEffect(() => {
     const handlePopState = () => {
-      const id = extractChatId(window.location.pathname);
-      setChatIdState(id);
-
-      if (!id) {
-        handleNavigateAway();
-      }
+      const segments = window.location.pathname.split("/").filter(Boolean);
+      // Only take the first segment as chatId
+      setChatIdState(segments[0] || null);
     };
 
     window.addEventListener("popstate", handlePopState);
@@ -59,18 +37,10 @@ export function useChatInterface() {
   const isChatPage = Boolean(chatId);
 
   const setChatId = (id: string) => {
+    // Always replace with just the chat ID - no nesting
     // Preserve query parameters when updating the URL
     const currentSearch = window.location.search;
-    const segments = pathname.split("/").filter(Boolean);
-
-    // Check if first segment is a locale (2 chars like 'en', 'sv', etc.)
-    const hasLocale = segments[0]?.length === 2;
-    const locale = hasLocale ? segments[0] : null;
-
-    const newPath = locale
-      ? `/${locale}/chat/${id}${currentSearch}`
-      : `/chat/${id}${currentSearch}`;
-
+    const newPath = `/${id}${currentSearch}`;
     window.history.pushState({}, "", newPath);
     setChatIdState(id);
   };

@@ -1,12 +1,11 @@
 "use client";
 
+import { useChatActions } from "@ai-sdk-tools/store";
 import {
   Suggestion,
   Suggestions,
 } from "@humblebrag/ui/components/ai-elements/suggestion";
-import { ChevronRightIcon } from "@humblebrag/ui/components/icons";
 import { motion } from "@humblebrag/ui/components/motion";
-import { Button } from "@humblebrag/ui/components/ui/button";
 
 export const ThreadWelcome = () => {
   return (
@@ -33,18 +32,26 @@ export const ThreadWelcome = () => {
 
 const SUGGESTIONS = ["Let's get started"] as const;
 
-const handleSuggestionClick = (suggestion: string) => {
-  console.log("Selected suggestion:", suggestion);
-};
-
 export const ThreadSuggestions = () => {
+  const { sendMessage } = useChatActions();
+
+  const handleSuggestionClick = (suggestion: string) => {
+    console.log("Selected suggestion:", suggestion);
+
+    // Send message using the parent chat context
+    // The chat interface will update automatically to show the conversation
+    sendMessage({
+      text: suggestion,
+    });
+  };
+
   return (
     <Suggestions className="fade-in slide-in-from-bottom-2 animate-in delay-100 duration-200 fill-mode-both">
       {SUGGESTIONS.map((suggestion) => (
         <Suggestion
           asChild
           key={suggestion}
-          onClick={handleSuggestionClick}
+          onClick={() => handleSuggestionClick(suggestion)}
           suggestion={suggestion}
           size="lg"
         >

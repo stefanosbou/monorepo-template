@@ -5,6 +5,7 @@
   "exports": {
     "./mastra": "./src/mastra/index.ts",
     "./mastra/server": "./src/mastra/server.ts",
+    "./mastra/react": "./src/mastra/react.tsx",
     "./agents/*": "./src/mastra/agents/*.ts",
     "./tools": "./src/mastra/tools.ts",
     "./ai-sdk": "./src/ai-sdk.tsx",
