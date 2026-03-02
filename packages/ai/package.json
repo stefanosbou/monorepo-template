@@ -9,7 +9,8 @@
     "./agents/*": "./src/mastra/agents/*.ts",
     "./tools": "./src/mastra/tools.ts",
     "./ai-sdk": "./src/ai-sdk.tsx",
-    "./types": "./src/types.ts"
+    "./types": "./src/types.ts",
+    "./mastra/agent-registry": "./src/mastra/agent-registry.ts"
   },
   "scripts": {
     "mastra:dev": "mastra dev",

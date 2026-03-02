@@ -12,11 +12,11 @@ export default async function Page({ params }: Props) {
   // Extract the first chatId if it exists
   const currentChatId = chatId?.at(0);
 
-  const initialMessages = currentChatId
-    ? await loadChatHistory(currentChatId)
-    : [];
-
   try {
+    const initialMessages = currentChatId
+      ? await loadChatHistory(currentChatId)
+      : [];
+
     // Load chat history if we have a chatId
     return (
       <ChatProvider
@@ -27,20 +27,16 @@ export default async function Page({ params }: Props) {
       </ChatProvider>
     );
   } catch {
+    console.error("Failed to load chat history for chatId:", currentChatId);
     // If there's an error loading the chat history, redirect to home
     redirect("/");
   }
 }
 
 const loadChatHistory = async (chatId: string) => {
-  try {
-    const messages = await fetch(
-      `${process.env.NEXT_PUBLIC_API_URL}/chat/${chatId}`,
-    ).then((res) => res.json());
-    console.log("Loaded chat history for chatId:", chatId, messages);
-    return messages;
-  } catch (error) {
-    console.error("Failed to load chat history:", error);
-    return [];
-  }
+  const messages = await fetch(
+    `${process.env.NEXT_PUBLIC_API_URL}/chat/${chatId}`,
+  ).then((res) => res.json());
+  console.log("Loaded chat history for chatId:", chatId, messages);
+  return messages;
 };

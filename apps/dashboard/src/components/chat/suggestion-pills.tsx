@@ -6,12 +6,12 @@ import { motion } from "@humblebrag/ui/components/motion";
 import { Button } from "@humblebrag/ui/components/ui/button";
 
 const SUGGESTIONS = [
-  { toolChoice: "balanceSheet", text: "Show me my balance sheet" },
-  { toolChoice: "revenue", text: "What's our revenue this year" },
-  { toolChoice: "burnRate", text: "Analyze our burn rate" },
-  { toolChoice: "affordability", text: "Can I afford a Tesla Model Y" },
-  { toolChoice: "transactions", text: "Show recent transactions" },
-  { toolChoice: "health", text: "How healthy is my business" },
+  { toolChoice: "onboarding", text: "Start onboarding" },
+  // { toolChoice: "revenue", text: "What's our revenue this year" },
+  // { toolChoice: "burnRate", text: "Analyze our burn rate" },
+  // { toolChoice: "affordability", text: "Can I afford a Tesla Model Y" },
+  // { toolChoice: "transactions", text: "Show recent transactions" },
+  // { toolChoice: "health", text: "How healthy is my business" },
 ];
 
 type Suggestion = (typeof SUGGESTIONS)[number];
@@ -35,7 +35,7 @@ export function SuggestionPills() {
   };
 
   return (
-    <div className="flex flex-wrap gap-2 justify-center">
+    <div className="flex flex-wrap gap-2">
       {SUGGESTIONS.map((suggestion, index) => (
         <motion.div
           key={suggestion.toolChoice}
@@ -48,10 +48,10 @@ export function SuggestionPills() {
           }}
         >
           <Button
-            variant="ghost"
-            size="sm"
+            variant="outline"
+            size="lg"
             onClick={() => handleSuggestionClick(suggestion)}
-            className="rounded-full text-xs font-normal text-muted-foreground/60 hover:bg-accent"
+            // className="rounded-full text-xs font-normal text-muted-foreground/60 hover:bg-accent"
           >
             {suggestion.text}
           </Button>

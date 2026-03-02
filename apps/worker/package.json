@@ -1,0 +1,29 @@
+{
+  "name": "@humblebrag/worker",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "bun run --hot src/index.ts",
+    "dev:workbench": "bun run --hot src/workbench.ts",
+    "build": "bun build src/index.ts --outdir ./dist",
+    "start": "bun run src/index.ts",
+    "start:workbench": "bun run src/workbench.ts",
+    "lint": "biome check .",
+    "lint:fix": "biome check --write .",
+    "format": "biome format --write .",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@humblebrag/db": "workspace:*",
+    "@humblebrag/logger": "workspace:*",
+    "bullmq": "^5.28.3",
+    "hono": "^4.11.9",
+    "ioredis": "^5.6.0",
+    "zod": "catalog:zod"
+  },
+  "devDependencies": {
+    "@types/bun": "latest",
+    "typescript": "catalog:typescript"
+  }
+}

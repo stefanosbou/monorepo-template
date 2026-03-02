@@ -6,6 +6,12 @@ import { type RefObject, useEffect, useState } from "react";
 import { useChatInterface } from "@/hooks/use-chat-interface";
 import type { ChatStatus } from "@humblebrag/ai/mastra/react";
 import {
+  type CommandMetadata,
+  type CommandSelection,
+  PromptCommands,
+  PromptCommandsTextarea,
+} from "@humblebrag/ui/components/ai-elements/prompt-commands";
+import {
   PromptInput,
   PromptInputActionAddAttachments,
   PromptInputActionMenu,
@@ -55,9 +61,9 @@ function ChatInputInner({
   status,
   hasMessages,
   rateLimit,
-  // selection,
+  selection,
 }: ChatInputProps & {
-  // selection: CommandSelection;
+  selection: CommandSelection;
 }) {
   // const { clearPills } = useCommandActions();
   const { setChatId } = useChatInterface();
@@ -74,10 +80,10 @@ function ChatInputInner({
     onSubmit({
       ...message,
       metadata: {
-        // agentChoice: selection.agentChoice,
+        agentChoice: selection.agentChoice,
         // If Search button is active and no tool selected, use webSearch
-        // toolChoice:
-        //   selection.toolChoice || (useWebSearch ? "webSearch" : undefined),
+        toolChoice:
+          selection.toolChoice || (useWebSearch ? "webSearch" : undefined),
       },
     });
 
@@ -87,18 +93,13 @@ function ChatInputInner({
   };
 
   return (
-    <PromptInput
-      globalDrop
-      multiple
-      onSubmit={handleSubmit}
-      className="bg-[#fafafa]/80 dark:bg-background/50 backdrop-blur-xl"
-    >
+    <PromptInput globalDrop multiple onSubmit={handleSubmit}>
       <PromptInputBody>
         <>
           {/* <PromptInputAttachments>
             {(attachment) => <PromptInputAttachment data={attachment} />}
           </PromptInputAttachments> */}
-          <PromptInputTextarea
+          <PromptCommandsTextarea
             onChange={(event) => setText(event.target.value)}
             ref={textareaRef}
             value={text}
@@ -124,13 +125,13 @@ function ChatInputInner({
             </PromptInputActionMenuContent>
           </PromptInputActionMenu>
 
-          <PromptInputButton
+          {/* <PromptInputButton
             onClick={() => setUseWebSearch(!useWebSearch)}
             variant={useWebSearch ? "default" : "ghost"}
           >
             <GlobeIcon size={16} />
             <span>Search</span>
-          </PromptInputButton>
+          </PromptInputButton> */}
         </PromptInputTools>
         <PromptInputSubmit
           disabled={
@@ -156,36 +157,36 @@ export function ChatInput({
   hasMessages,
   rateLimit,
 }: ChatInputProps) {
-  // const [metadata, setMetadata] = useState<CommandMetadata>({
-  //   agents: [],
-  //   tools: [],
-  // });
-  // const [selection, setSelection] = useState<CommandSelection>({});
+  const [metadata, setMetadata] = useState<CommandMetadata>({
+    agents: [],
+    tools: [],
+  });
+  const [selection, setSelection] = useState<CommandSelection>({});
 
   // Fetch metadata on mount
-  // useEffect(() => {
-  //   fetch("/api/metadata")
-  //     .then((res) => res.json())
-  //     .then((data) => setMetadata(data))
-  //     .catch((err) => console.error("Failed to fetch metadata:", err));
-  // }, []);
+  useEffect(() => {
+    fetch("/api/metadata")
+      .then((res) => res.json())
+      .then((data) => setMetadata(data))
+      .catch((err) => console.error("Failed to fetch metadata:", err));
+  }, []);
 
   return (
     <div>
-      {/* <PromptCommands metadata={metadata} onSelectionChange={setSelection}> */}
-      <ChatInputInner
-        text={text}
-        setText={setText}
-        textareaRef={textareaRef}
-        useWebSearch={useWebSearch}
-        setUseWebSearch={setUseWebSearch}
-        onSubmit={onSubmit}
-        status={status}
-        hasMessages={hasMessages}
-        rateLimit={rateLimit}
-        // selection={selection}
-      />
-      {/* </PromptCommands> */}
+      <PromptCommands metadata={metadata} onSelectionChange={setSelection}>
+        <ChatInputInner
+          text={text}
+          setText={setText}
+          textareaRef={textareaRef}
+          useWebSearch={useWebSearch}
+          setUseWebSearch={setUseWebSearch}
+          onSubmit={onSubmit}
+          status={status}
+          hasMessages={hasMessages}
+          rateLimit={rateLimit}
+          selection={selection}
+        />
+      </PromptCommands>
 
       <div className="h-5">
         {rateLimit && rateLimit.remaining < 5 && (

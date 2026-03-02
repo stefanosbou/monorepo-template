@@ -38,7 +38,7 @@
     "start:website": "turbo start --filter=@humblebrag/website",
     "dev:api": "turbo dev --filter=@humblebrag/api",
     "dev:website": "turbo dev --filter=@humblebrag/website ",
-    "dev:application": "turbo dev --filter=@humblebrag/application",
+    "dev:dashboard": "turbo dev --filter=@humblebrag/dashboard",
     "build:dashboard": "turbo build --filter=@humblebrag/dashboard",
     "jobs:dashboard": "turbo jobs --filter=@humblebrag/jobs",
     "format": "biome format --write .",

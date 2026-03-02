@@ -1,15 +1,17 @@
-import { chatRoute } from "@mastra/ai-sdk";
 import { Mastra } from "@mastra/core";
+import { agentRegistry } from "./agent-registry";
 import { profileAgent } from "./agents/profile-agent";
 import { weatherAgent } from "./agents/weather-agent";
 import { storage } from "./storage";
 
-const agents = {
-  weatherAgent,
-  profileAgent,
-};
+const agents = Object.fromEntries(
+  Object.entries(agentRegistry).map(([name, entry]) => [name, entry.agent]),
+) as Record<
+  keyof typeof agentRegistry,
+  (typeof agentRegistry)[keyof typeof agentRegistry]["agent"]
+>;
 
-export type AgentName = keyof typeof agents;
+export type AgentName = keyof typeof agentRegistry;
 
 export const mastra = new Mastra({
   agents,

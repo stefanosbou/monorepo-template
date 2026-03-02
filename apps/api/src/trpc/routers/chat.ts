@@ -108,6 +108,60 @@ export const chatRouter = createTRPCRouter({
       }
     }),
 
+  // Get specific thread
+  getThread: publicProcedure
+    .input(
+      z.object({
+        agentId: z.custom<AgentName>(),
+        threadId: z.string(),
+      }),
+    )
+    .query(async ({ input }) => {
+      try {
+        const agent = mastra.getAgent(input.agentId);
+        if (!agent) {
+          throw new TRPCError({
+            code: "NOT_FOUND",
+            message: "Agent not found",
+          });
+        }
+
+        const memory = await agent.getMemory();
+        if (!memory) {
+          throw new TRPCError({
+            code: "BAD_REQUEST",
+            message: "Agent does not have memory enabled",
+          });
+        }
+
+        const thread = await memory.getThreadById({
+          threadId: input.threadId,
+        });
+
+        if (!thread) {
+          throw new TRPCError({
+            code: "NOT_FOUND",
+            message: "Thread not found",
+          });
+        }
+
+        const { messages } = await memory.recall({
+          threadId: input.threadId,
+        });
+
+        return {
+          ...thread,
+          messages: toAISdkV5Messages(messages || []) as UIMessage[],
+        };
+      } catch (error) {
+        throw new TRPCError({
+          code: "INTERNAL_SERVER_ERROR",
+          message: "Failed to get thread",
+          cause: error,
+        });
+      }
+    }),
+
   // Get messages for a specific thread
   getThreadMessages: publicProcedure
     .input(

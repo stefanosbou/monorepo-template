@@ -16,6 +16,7 @@ const RESOURCE_ID = "default";
 
 app.post("/", withRequiredScope("chat.write"), async (c) => {
   const params = await c.req.json();
+  const { id, agentChoice, toolChoice } = params;
 
   const stream = await handleChatStream({
     mastra,
@@ -46,6 +47,7 @@ app.get("/:id", withRequiredScope("chat.read"), async (c) => {
     });
   } catch {
     console.log("No previous messages found.");
+    return c.notFound();
   }
 
   const uiMessages = toAISdkV5Messages(response?.messages || []);

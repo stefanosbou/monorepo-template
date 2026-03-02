@@ -124,3 +124,9 @@
     @apply bg-background text-foreground;
   }
 }
+
+@layer theme {
+  :root {
+    --spacing: 0.25rem;
+  }
+}

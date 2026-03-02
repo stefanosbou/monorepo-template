@@ -128,15 +128,15 @@ export function ChatInterface() {
             <div className="absolute inset-0 flex flex-col">
               <div
                 className={cn(
-                  "fixed left-0 z-50 shrink-0 transition-all duration-300 ease-in-out",
+                  "fixed left-0 right-0 z-50 shrink-0 transition-all duration-300 ease-in-out",
                 )}
               >
                 <div className="bg-background/80 dark:bg-background/50 backdrop-blur-sm p-2 pt-6">
-                  <ChatHeader />
+                  <ChatHeader chatId={chatId} />
                 </div>
               </div>
               <Conversation>
-                <ConversationContent className="pb-48 pt-14">
+                <ConversationContent className="pb-48 pt-18">
                   <div className="max-w-2xl mx-auto w-full gap-4 flex flex-col">
                     <ChatMessages
                       messages={messages}

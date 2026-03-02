@@ -3,11 +3,14 @@
 import { ChatNavigation } from "./chat-navigation";
 import { ChatTitle } from "./chat-title";
 
-export function ChatHeader() {
+type Props = {
+  chatId: string;
+};
+export function ChatHeader({ chatId }: Props) {
   return (
     <div className="flex items-center justify-center relative h-8">
       <ChatNavigation />
-      <ChatTitle />
+      <ChatTitle chatId={chatId} />
     </div>
   );
 }
